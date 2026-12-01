@@ -1,0 +1,1039 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>4. Retropropagación como regla de la cadena en modo inverso &#8212; Demostraciones y cálculos de Deep Learning</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/autores.css?v=fc0dcfce" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=78d55cf8"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Haz clic para mostrar';</script>
+    <script>let toggleHintHide = 'Haz clic para ocultar';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script src="_static/translations.js?v=d190bf04"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '04_retropropagacion';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Búsqueda" href="search.html" />
+    <link rel="next" title="5. Gradientes de una capa convolucional" href="05_gradientes_convolucion.html" />
+    <link rel="prev" title="3. Longitud de paso para el error cuadrático medio" href="03_paso_error_cuadratico.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Navegación del sitio">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="En esta página">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Demostraciones y cálculos de Deep Learning</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><div class="sidebar-autores">
+  <div class="autor">
+    <img src="_static/autores/anyely.jpg" alt="Anyely">
+    <p class="autor-nombre">Anyely</p>
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Demostraciones y cálculos de Deep Learning
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Clase 2. Perceptrón multicapa</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_gradiente_descendente_mlp.html">1. Cinco iteraciones de gradiente descendente en un MLP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_derivada_sigmoide.html">2. Derivada de la sigmoide logística</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_paso_error_cuadratico.html">3. Longitud de paso para el error cuadrático medio</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Clase 3. Redes convolucionales</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">4. Retropropagación como regla de la cadena en modo inverso</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_gradientes_convolucion.html">5. Gradientes de una capa convolucional</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_campo_receptivo.html">6. Campo receptivo de capas convolucionales apiladas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="07_beneficio_profundidad.html">7. Beneficio de la profundidad</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Referencias</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="08_referencias.html">Referencias</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/Anyita-12/Bono-Deep-Learning" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Repositorio de origen"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/04_retropropagacion.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>4. Retropropagación como regla de la cadena en modo inverso</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enunciado">4.1. Enunciado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#convenciones">4.2. Convenciones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demostracion-de-la-primera-identidad">4.3. Demostración de la primera identidad</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demostracion-de-la-segunda-identidad">4.4. Demostración de la segunda identidad</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#costo-del-pase-hacia-atras">4.5. Costo del pase hacia atrás</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verificacion-numerica">4.6. Verificación numérica</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exactitud">Exactitud</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#costo">Costo</a></li>
+</ul>
+</li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="retropropagacion-como-regla-de-la-cadena-en-modo-inverso">
+<h1>4. Retropropagación como regla de la cadena en modo inverso<a class="headerlink" href="#retropropagacion-como-regla-de-la-cadena-en-modo-inverso" title="Link to this heading">#</a></h1>
+<p>El Theorem 3.3 de la clase establece que el gradiente de una red se calcula correctamente con una recursión hacia atrás y que ese cálculo cuesta un múltiplo constante del paso hacia adelante. En este capítulo demuestro las dos partes y las compruebo con una red implementada en NumPy.</p>
+<section id="enunciado">
+<h2>4.1. Enunciado<a class="headerlink" href="#enunciado" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Símbolo</p></th>
+<th class="head"><p>Forma</p></th>
+<th class="head"><p>Papel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(a_0 = x\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_0}\)</span></p></td>
+<td><p>entrada de la red</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(a_k\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_k}\)</span></p></td>
+<td><p>activación de la capa <span class="math notranslate nohighlight">\(k\)</span>, <span class="math notranslate nohighlight">\(k = 1,\dots,L\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\theta_k\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{p_k}\)</span></p></td>
+<td><p>parámetros de la capa <span class="math notranslate nohighlight">\(k\)</span> (pesos y sesgos aplanados)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(f_k(\cdot\,;\theta_k)\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_{k-1}}\to\mathbb{R}^{n_k}\)</span></p></td>
+<td><p>capa <span class="math notranslate nohighlight">\(k\)</span>, de clase <span class="math notranslate nohighlight">\(C^1\)</span> en <span class="math notranslate nohighlight">\((a_{k-1},\theta_k)\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\ell\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_L}\to\mathbb{R}\)</span></p></td>
+<td><p>pérdida evaluada en la salida, de clase <span class="math notranslate nohighlight">\(C^1\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(J_k = \partial f_k/\partial a_{k-1}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_k\times n_{k-1}}\)</span></p></td>
+<td><p>jacobiano de la capa respecto de su entrada</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\partial f_k/\partial\theta_k\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_k\times p_k}\)</span></p></td>
+<td><p>jacobiano de la capa respecto de sus parámetros</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\delta_k\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}^{n_k}\)</span></p></td>
+<td><p>vector definido por la recursión hacia atrás</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La red calcula <span class="math notranslate nohighlight">\(a_k = f_k(a_{k-1};\theta_k)\)</span> para <span class="math notranslate nohighlight">\(k = 1,\dots,L\)</span> y la pérdida es <span class="math notranslate nohighlight">\(\mathcal{L}(\theta) = \ell(a_L)\)</span>. Se definen</p>
+<div class="math notranslate nohighlight">
+\[
+\delta_L = \nabla\ell(a_L), \qquad \delta_{k-1} = J_k^{\top}\delta_k, \qquad J_k = \frac{\partial f_k}{\partial a_{k-1}}(a_{k-1};\theta_k).
+\]</div>
+<p><strong>Teorema.</strong> Para todo <span class="math notranslate nohighlight">\(k\)</span>, <span class="math notranslate nohighlight">\(\;\nabla_{a_k}\mathcal{L} = \delta_k\;\)</span> y <span class="math notranslate nohighlight">\(\;\nabla_{\theta_k}\mathcal{L} = \big(\partial f_k/\partial\theta_k\big)^{\top}\delta_k\)</span>. Además, si cada producto <span class="math notranslate nohighlight">\(J_k^{\top}\delta_k\)</span> y <span class="math notranslate nohighlight">\((\partial f_k/\partial\theta_k)^{\top}\delta_k\)</span> cuesta a lo sumo <span class="math notranslate nohighlight">\(c\)</span> veces lo que cuesta evaluar <span class="math notranslate nohighlight">\(f_k\)</span>, el gradiente completo se obtiene con un pase hacia atrás de costo a lo sumo una constante por el costo del pase hacia adelante, sin formar los jacobianos.</p>
+</section>
+<section id="convenciones">
+<h2>4.2. Convenciones<a class="headerlink" href="#convenciones" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Para <span class="math notranslate nohighlight">\(g:\mathbb{R}^n\to\mathbb{R}\)</span> diferenciable, <span class="math notranslate nohighlight">\(Dg(z)\)</span> es un vector fila <span class="math notranslate nohighlight">\(1\times n\)</span> y el gradiente es su transpuesta, <span class="math notranslate nohighlight">\(\nabla g(z) = Dg(z)^{\top}\in\mathbb{R}^n\)</span>.</p></li>
+<li><p>Para <span class="math notranslate nohighlight">\(f:\mathbb{R}^n\to\mathbb{R}^m\)</span>, <span class="math notranslate nohighlight">\(Df(z)\)</span> es el jacobiano <span class="math notranslate nohighlight">\(m\times n\)</span>.</p></li>
+<li><p><strong>Regla de la cadena.</strong> Si <span class="math notranslate nohighlight">\(f:\mathbb{R}^n\to\mathbb{R}^m\)</span> y <span class="math notranslate nohighlight">\(g:\mathbb{R}^m\to\mathbb{R}^p\)</span> son <span class="math notranslate nohighlight">\(C^1\)</span>, entonces <span class="math notranslate nohighlight">\(D(g\circ f)(z) = Dg(f(z))\,Df(z)\)</span>, un producto <span class="math notranslate nohighlight">\((p\times m)(m\times n)\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\((AB)^{\top} = B^{\top}A^{\top}\)</span>.</p></li>
+</ul>
+<p><strong>Qué significa <span class="math notranslate nohighlight">\(\nabla_{a_k}\mathcal{L}\)</span>.</strong> La pérdida depende de <span class="math notranslate nohighlight">\(a_k\)</span> a través de las capas posteriores. Defino la «pérdida desde la capa <span class="math notranslate nohighlight">\(k\)</span>»</p>
+<div class="math notranslate nohighlight">
+\[
+F_k:\mathbb{R}^{n_k}\to\mathbb{R}, \qquad F_k(a) = \ell\big(f_L(\cdots f_{k+1}(a;\theta_{k+1})\cdots;\theta_L)\big), \qquad F_L = \ell,
+\]</div>
+<p>que responde a la pregunta «si cambio la activación de la capa <span class="math notranslate nohighlight">\(k\)</span> y dejo fijas las capas posteriores, cuánto cambia la pérdida». Por definición, <span class="math notranslate nohighlight">\(\nabla_{a_k}\mathcal{L} := \nabla F_k(a_k)\)</span>. De la definición se sigue la relación</p>
+<div class="math notranslate nohighlight">
+\[
+F_{k-1}(a) = F_k\big(f_k(a;\theta_k)\big). \tag{4.1}
+\]</div>
+</section>
+<section id="demostracion-de-la-primera-identidad">
+<h2>4.3. Demostración de la primera identidad<a class="headerlink" href="#demostracion-de-la-primera-identidad" title="Link to this heading">#</a></h2>
+<p>Pruebo por <strong>inducción descendente</strong> la afirmación <span class="math notranslate nohighlight">\(P(k)\)</span>: <span class="math notranslate nohighlight">\(\nabla F_k(a_k) = \delta_k\)</span>, para <span class="math notranslate nohighlight">\(k = L, L-1, \dots, 0\)</span>. La inducción va hacia atrás porque la recursión que define <span class="math notranslate nohighlight">\(\delta\)</span> también va hacia atrás.</p>
+<p><strong>Caso base, <span class="math notranslate nohighlight">\(k = L\)</span>.</strong> <span class="math notranslate nohighlight">\(F_L = \ell\)</span>, de modo que <span class="math notranslate nohighlight">\(\nabla F_L(a_L) = \nabla\ell(a_L) = \delta_L\)</span> por definición.</p>
+<p><strong>Paso inductivo.</strong> Supongo <span class="math notranslate nohighlight">\(P(k)\)</span> y pruebo <span class="math notranslate nohighlight">\(P(k-1)\)</span>. Por (4.1) y la regla de la cadena, evaluando en <span class="math notranslate nohighlight">\(a_{k-1}\)</span> y usando que <span class="math notranslate nohighlight">\(f_k(a_{k-1};\theta_k) = a_k\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[
+DF_{k-1}(a_{k-1}) = DF_k(a_k)\;\frac{\partial f_k}{\partial a_{k-1}}(a_{k-1};\theta_k) = DF_k(a_k)\,J_k .
+\]</div>
+<p>Transponiendo y usando la hipótesis de inducción,</p>
+<div class="math notranslate nohighlight">
+\[
+\nabla F_{k-1}(a_{k-1}) = \big(DF_k(a_k)\,J_k\big)^{\top} = J_k^{\top}\,DF_k(a_k)^{\top} = J_k^{\top}\,\nabla F_k(a_k) = J_k^{\top}\delta_k = \delta_{k-1}.
+\]</div>
+<p>Esto prueba <span class="math notranslate nohighlight">\(P(k-1)\)</span> y, por inducción, <span class="math notranslate nohighlight">\(P(k)\)</span> para todo <span class="math notranslate nohighlight">\(k\)</span>. <span class="math notranslate nohighlight">\(\blacksquare\)</span></p>
+</section>
+<section id="demostracion-de-la-segunda-identidad">
+<h2>4.4. Demostración de la segunda identidad<a class="headerlink" href="#demostracion-de-la-segunda-identidad" title="Link to this heading">#</a></h2>
+<p>Fijo <span class="math notranslate nohighlight">\(k\)</span> y miro la pérdida como función de <span class="math notranslate nohighlight">\(\theta_k\)</span>, con los demás parámetros fijos. La activación <span class="math notranslate nohighlight">\(a_{k-1}\)</span> se calcula solo con <span class="math notranslate nohighlight">\(x\)</span> y <span class="math notranslate nohighlight">\(\theta_1,\dots,\theta_{k-1}\)</span>, así que no depende de <span class="math notranslate nohighlight">\(\theta_k\)</span>. Entonces la pérdida, como función de <span class="math notranslate nohighlight">\(\theta_k\)</span>, es</p>
+<div class="math notranslate nohighlight">
+\[
+G_k(\vartheta) = F_k\big(f_k(a_{k-1};\vartheta)\big), \qquad \vartheta\in\mathbb{R}^{p_k}.
+\]</div>
+<p>Por la regla de la cadena en <span class="math notranslate nohighlight">\(\vartheta = \theta_k\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[
+DG_k(\theta_k) = DF_k(a_k)\,\frac{\partial f_k}{\partial\theta_k}(a_{k-1};\theta_k),
+\]</div>
+<p>y transponiendo, con la primera identidad ya demostrada,</p>
+<div class="math notranslate nohighlight">
+\[
+\nabla_{\theta_k}\mathcal{L} = \nabla G_k(\theta_k) = \Big(\frac{\partial f_k}{\partial\theta_k}\Big)^{\top}\nabla F_k(a_k) = \Big(\frac{\partial f_k}{\partial\theta_k}\Big)^{\top}\delta_k . \qquad\blacksquare
+\]</div>
+</section>
+<section id="costo-del-pase-hacia-atras">
+<h2>4.5. Costo del pase hacia atrás<a class="headerlink" href="#costo-del-pase-hacia-atras" title="Link to this heading">#</a></h2>
+<p>Sea <span class="math notranslate nohighlight">\(C_k\)</span> el costo de evaluar <span class="math notranslate nohighlight">\(f_k\)</span> y <span class="math notranslate nohighlight">\(C_{\text{adel}} = \sum_k C_k\)</span> el costo del pase hacia adelante. El algoritmo es:</p>
+<ol class="arabic simple">
+<li><p><strong>Pase hacia adelante.</strong> Calcular y guardar <span class="math notranslate nohighlight">\(a_1,\dots,a_L\)</span>. Cada capa se evalúa una vez: costo <span class="math notranslate nohighlight">\(C_{\text{adel}}\)</span>.</p></li>
+<li><p><strong>Pase hacia atrás.</strong> Calcular <span class="math notranslate nohighlight">\(\delta_L = \nabla\ell(a_L)\)</span> y, para <span class="math notranslate nohighlight">\(k = L,\dots,1\)</span>, los dos productos <span class="math notranslate nohighlight">\((\partial f_k/\partial\theta_k)^{\top}\delta_k\)</span> (gradiente de los parámetros) y <span class="math notranslate nohighlight">\(\delta_{k-1} = J_k^{\top}\delta_k\)</span>. Las entradas que necesita cada producto (<span class="math notranslate nohighlight">\(a_{k-1}\)</span>, <span class="math notranslate nohighlight">\(\theta_k\)</span> y <span class="math notranslate nohighlight">\(\delta_k\)</span>) ya están disponibles.</p></li>
+</ol>
+<p>Por hipótesis, cada producto cuesta a lo sumo <span class="math notranslate nohighlight">\(c\,C_k\)</span>, así que el pase hacia atrás cuesta a lo sumo</p>
+<div class="math notranslate nohighlight">
+\[
+C_{\text{atrás}} \le C_{\nabla\ell} + \sum_{k=1}^{L} 2c\,C_k = C_{\nabla\ell} + 2c\,C_{\text{adel}} .
+\]</div>
+<p>La constante <span class="math notranslate nohighlight">\(2c\)</span> no depende de <span class="math notranslate nohighlight">\(L\)</span>, de los anchos <span class="math notranslate nohighlight">\(n_k\)</span> ni del número de parámetros. El precio es la memoria: hay que guardar <span class="math notranslate nohighlight">\(a_0,\dots,a_{L-1}\)</span>.</p>
+<p><strong>Por qué no hace falta formar los jacobianos.</strong> El algoritmo solo usa productos jacobiano-transpuesto por vector (<em>vector-Jacobian products</em>). En una capa densa <span class="math notranslate nohighlight">\(f(a) = Wa + b\)</span> con <span class="math notranslate nohighlight">\(W\in\mathbb{R}^{n\times n}\)</span>, el jacobiano respecto de los parámetros tiene <span class="math notranslate nohighlight">\(n\times(n^2+n)\)</span> entradas, pero el producto se calcula directamente: <span class="math notranslate nohighlight">\((\partial f/\partial W)^{\top}\delta = \delta\,a^{\top}\)</span> y <span class="math notranslate nohighlight">\((\partial f/\partial b)^{\top}\delta = \delta\)</span>, ambos del mismo orden (<span class="math notranslate nohighlight">\(n^2\)</span>) que evaluar la capa.</p>
+<p><strong>Por qué el orden importa.</strong> Por la primera identidad, <span class="math notranslate nohighlight">\(\nabla_{x}\mathcal{L} = J_1^{\top}J_2^{\top}\cdots J_L^{\top}\nabla\ell(a_L)\)</span>. El producto de matrices es asociativo, así que cualquier orden da el mismo resultado, pero el costo cambia. De derecha a izquierda (modo inverso) cada paso multiplica una matriz por un vector, con costo <span class="math notranslate nohighlight">\(n_k n_{k-1}\)</span>. De izquierda a derecha, o formando primero el jacobiano completo <span class="math notranslate nohighlight">\(J_L\cdots J_1\)</span> (modo directo), cada paso es un producto de matrices, con costo del orden de <span class="math notranslate nohighlight">\(n_0 n_{k-1} n_k\)</span>. Para una red con salida escalar el modo inverso es el que produce el gradiente completo con un solo pase (Baydin et al., 2018).</p>
+</section>
+<section id="verificacion-numerica">
+<h2>4.6. Verificación numérica<a class="headerlink" href="#verificacion-numerica" title="Link to this heading">#</a></h2>
+<section id="exactitud">
+<h3>Exactitud<a class="headerlink" href="#exactitud" title="Link to this heading">#</a></h3>
+<p>Implemento capas densas y capas <span class="math notranslate nohighlight">\(\tanh\)</span> con su paso hacia adelante y sus dos productos del pase hacia atrás. La red tiene la forma <span class="math notranslate nohighlight">\(\mathbb{R}^5\to\mathbb{R}^8\to\mathbb{R}^8\to\mathbb{R}^3\)</span> con activación <span class="math notranslate nohighlight">\(\tanh\)</span> entre capas densas y pérdida <span class="math notranslate nohighlight">\(\ell(a) = \tfrac12\|a - t\|^2\)</span>. Comparo <span class="math notranslate nohighlight">\(\delta_k\)</span> y los gradientes de los parámetros con diferencias centrales.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="c1"># Estilo común de las figuras: fondo blanco opaco, legible en modo claro y oscuro.</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+    <span class="s2">"figure.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"axes.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"savefig.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span>
+    <span class="s2">"axes.spines.top"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"axes.spines.right"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"axes.grid"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"grid.color"</span><span class="p">:</span> <span class="s2">"#e6e6e6"</span><span class="p">,</span> <span class="s2">"grid.linewidth"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
+    <span class="s2">"axes.edgecolor"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span> <span class="s2">"axes.labelcolor"</span><span class="p">:</span> <span class="s2">"#191919"</span><span class="p">,</span>
+    <span class="s2">"xtick.color"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span> <span class="s2">"ytick.color"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span>
+    <span class="s2">"lines.linewidth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"lines.markersize"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+    <span class="s2">"font.size"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"axes.titlesize"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"legend.frameon"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"figure.dpi"</span><span class="p">:</span> <span class="mi">110</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="c1"># Paleta categórica validada (orden fijo).</span>
+<span class="n">COLORES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">,</span> <span class="s2">"#f2a600"</span><span class="p">,</span> <span class="s2">"#6a4ce2"</span><span class="p">,</span> <span class="s2">"#ec4647"</span><span class="p">]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.precision"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Densa</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""f(a; W, b) = W a + b.  a: (n_in,), W: (n_out, n_in), b: (n_out,)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_in</span><span class="p">,</span> <span class="n">n_out</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">W</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n_in</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n_out</span><span class="p">,</span> <span class="n">n_in</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_out</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">adelante</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">W</span> <span class="o">@</span> <span class="n">a</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">atras</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">delta</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Devuelve J^T δ (forma (n_in,)) y (∂f/∂θ)^T δ = (δ a^T, δ)."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">W</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">delta</span><span class="p">,</span> <span class="p">{</span><span class="s2">"W"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">delta</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">delta</span><span class="p">}</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parametros</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"W"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">W</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">}</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Tanh</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""f(a) = tanh(a) elemento a elemento. Sin parámetros; J = diag(1 - tanh(a)^2)."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">adelante</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">atras</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">delta</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">delta</span><span class="p">,</span> <span class="p">{}</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parametros</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pase_adelante</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Devuelve la lista [a_0, a_1, ..., a_L]."""</span>
+    <span class="n">activaciones</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">capa</span> <span class="ow">in</span> <span class="n">capas</span><span class="p">:</span>
+        <span class="n">activaciones</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">capa</span><span class="o">.</span><span class="n">adelante</span><span class="p">(</span><span class="n">activaciones</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">activaciones</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pase_atras</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">activaciones</span><span class="p">,</span> <span class="n">grad_salida</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Recursión δ_{k-1} = J_k^T δ_k. Devuelve la lista de δ_k y los gradientes por capa."""</span>
+    <span class="n">deltas</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">capas</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">capas</span><span class="p">)</span>
+    <span class="n">deltas</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">grad_salida</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">capas</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">deltas</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">grads</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">capas</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">atras</span><span class="p">(</span><span class="n">activaciones</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">deltas</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">deltas</span><span class="p">,</span> <span class="n">grads</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">capas</span> <span class="o">=</span> <span class="p">[</span><span class="n">Densa</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">Tanh</span><span class="p">(),</span> <span class="n">Densa</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">Tanh</span><span class="p">(),</span> <span class="n">Densa</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">rng</span><span class="p">)]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>                          <span class="c1"># entrada, forma (5,)</span>
+<span class="n">objetivo</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>                   <span class="c1"># t, forma (3,)</span>
+<span class="n">perdida</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">a</span> <span class="o">-</span> <span class="n">objetivo</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">grad_perdida</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span> <span class="o">-</span> <span class="n">objetivo</span>           <span class="c1"># ∇ℓ(a)</span>
+
+<span class="n">acts</span> <span class="o">=</span> <span class="n">pase_adelante</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="n">deltas</span><span class="p">,</span> <span class="n">grads</span> <span class="o">=</span> <span class="n">pase_atras</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">acts</span><span class="p">,</span> <span class="n">grad_perdida</span><span class="p">(</span><span class="n">acts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">F</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Pérdida desde la capa k: aplica las capas k+1..L a la activación a."""</span>
+    <span class="k">for</span> <span class="n">capa</span> <span class="ow">in</span> <span class="n">capas</span><span class="p">[</span><span class="n">k</span><span class="p">:]:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">capa</span><span class="o">.</span><span class="n">adelante</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">perdida</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dif_central</span><span class="p">(</span><span class="n">fun</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">):</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndindex</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">z</span><span class="p">);</span> <span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">h</span>
+        <span class="n">g</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">fun</span><span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">e</span><span class="p">)</span> <span class="o">-</span> <span class="n">fun</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">e</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">g</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">error_relativo</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+
+<span class="n">filas</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">capas</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">num</span> <span class="o">=</span> <span class="n">dif_central</span><span class="p">(</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">F</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="n">acts</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
+    <span class="n">filas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"cantidad"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"∇ a_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">  (δ_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="s2">"forma"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">acts</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span>
+                  <span class="s2">"error relativo"</span><span class="p">:</span> <span class="n">error_relativo</span><span class="p">(</span><span class="n">deltas</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">num</span><span class="p">)})</span>
+
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">capa</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">P</span> <span class="ow">in</span> <span class="n">capa</span><span class="o">.</span><span class="n">parametros</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">original</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">L_de_P</span><span class="p">(</span><span class="n">valor</span><span class="p">):</span>
+            <span class="n">P</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">valor</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">perdida</span><span class="p">(</span><span class="n">pase_adelante</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">x</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">P</span><span class="p">[</span><span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">original</span>
+            <span class="k">return</span> <span class="n">out</span>
+        <span class="n">num</span> <span class="o">=</span> <span class="n">dif_central</span><span class="p">(</span><span class="n">L_de_P</span><span class="p">,</span> <span class="n">original</span><span class="p">)</span>
+        <span class="n">filas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"cantidad"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"∇ </span><span class="si">{</span><span class="n">nombre</span><span class="si">}</span><span class="s2"> de la capa </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"forma"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">),</span>
+                      <span class="s2">"error relativo"</span><span class="p">:</span> <span class="n">error_relativo</span><span class="p">(</span><span class="n">grads</span><span class="p">[</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">nombre</span><span class="p">],</span> <span class="n">num</span><span class="p">)})</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">filas</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"cantidad"</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">({</span><span class="s2">"error relativo"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_6bc39">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_6bc39_level0_col0" class="col_heading level0 col0" >forma</th>
+      <th id="T_6bc39_level0_col1" class="col_heading level0 col1" >error relativo</th>
+    </tr>
+    <tr>
+      <th class="index_name level0" >cantidad</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_6bc39_level0_row0" class="row_heading level0 row0" >∇ a_0  (δ_0)</th>
+      <td id="T_6bc39_row0_col0" class="data row0 col0" >(5,)</td>
+      <td id="T_6bc39_row0_col1" class="data row0 col1" >2.6e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row1" class="row_heading level0 row1" >∇ a_1  (δ_1)</th>
+      <td id="T_6bc39_row1_col0" class="data row1 col0" >(8,)</td>
+      <td id="T_6bc39_row1_col1" class="data row1 col1" >2.7e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row2" class="row_heading level0 row2" >∇ a_2  (δ_2)</th>
+      <td id="T_6bc39_row2_col0" class="data row2 col0" >(8,)</td>
+      <td id="T_6bc39_row2_col1" class="data row2 col1" >1.9e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row3" class="row_heading level0 row3" >∇ a_3  (δ_3)</th>
+      <td id="T_6bc39_row3_col0" class="data row3 col0" >(8,)</td>
+      <td id="T_6bc39_row3_col1" class="data row3 col1" >1.8e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row4" class="row_heading level0 row4" >∇ a_4  (δ_4)</th>
+      <td id="T_6bc39_row4_col0" class="data row4 col0" >(8,)</td>
+      <td id="T_6bc39_row4_col1" class="data row4 col1" >1.4e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row5" class="row_heading level0 row5" >∇ a_5  (δ_5)</th>
+      <td id="T_6bc39_row5_col0" class="data row5 col0" >(3,)</td>
+      <td id="T_6bc39_row5_col1" class="data row5 col1" >4.6e-11</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row6" class="row_heading level0 row6" >∇ W de la capa 1</th>
+      <td id="T_6bc39_row6_col0" class="data row6 col0" >(8, 5)</td>
+      <td id="T_6bc39_row6_col1" class="data row6 col1" >4.9e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row7" class="row_heading level0 row7" >∇ b de la capa 1</th>
+      <td id="T_6bc39_row7_col0" class="data row7 col0" >(8,)</td>
+      <td id="T_6bc39_row7_col1" class="data row7 col1" >2.5e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row8" class="row_heading level0 row8" >∇ W de la capa 3</th>
+      <td id="T_6bc39_row8_col0" class="data row8 col0" >(8, 8)</td>
+      <td id="T_6bc39_row8_col1" class="data row8 col1" >3.9e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row9" class="row_heading level0 row9" >∇ b de la capa 3</th>
+      <td id="T_6bc39_row9_col0" class="data row9 col0" >(8,)</td>
+      <td id="T_6bc39_row9_col1" class="data row9 col1" >1.8e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row10" class="row_heading level0 row10" >∇ W de la capa 5</th>
+      <td id="T_6bc39_row10_col0" class="data row10 col0" >(3, 8)</td>
+      <td id="T_6bc39_row10_col1" class="data row10 col1" >1.7e-10</td>
+    </tr>
+    <tr>
+      <th id="T_6bc39_level0_row11" class="row_heading level0 row11" >∇ b de la capa 5</th>
+      <td id="T_6bc39_row11_col0" class="data row11 col0" >(3,)</td>
+      <td id="T_6bc39_row11_col1" class="data row11 col1" >4.6e-11</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<p>Los doce errores relativos están entre <span class="math notranslate nohighlight">\(5\times10^{-11}\)</span> y <span class="math notranslate nohighlight">\(5\times10^{-10}\)</span>, que es el nivel de error de una diferencia central con <span class="math notranslate nohighlight">\(h = 10^{-6}\)</span>. Tanto los <span class="math notranslate nohighlight">\(\delta_k\)</span> de la recursión como los gradientes de los parámetros coinciden con las derivadas numéricas.</p>
+</section>
+<section id="costo">
+<h3>Costo<a class="headerlink" href="#costo" title="Link to this heading">#</a></h3>
+<p>Comparo tres cálculos en una red de seis capas densas de ancho <span class="math notranslate nohighlight">\(n\)</span> con <span class="math notranslate nohighlight">\(\tanh\)</span> entre ellas y salida escalar: el pase hacia adelante, el pase hacia atrás (que da los gradientes de todos los parámetros y de la entrada) y la formación explícita del jacobiano de la salida respecto de la entrada multiplicando los jacobianos de capa, que es lo que el teorema evita.</p>
+<p>Cuento las operaciones de punto flotante de cada cálculo a partir de las formas de las matrices: un producto matriz-vector <span class="math notranslate nohighlight">\(n\times n\)</span> cuesta <span class="math notranslate nohighlight">\(2n^2\)</span> operaciones, un producto exterior <span class="math notranslate nohighlight">\(n^2\)</span> y un producto de matrices <span class="math notranslate nohighlight">\(n\times n\)</span> cuesta <span class="math notranslate nohighlight">\(2n^3\)</span>. El conteo no depende del equipo, a diferencia de los tiempos medidos, que en NumPy reflejan sobre todo cuánto optimiza la biblioteca de álgebra lineal cada tipo de producto.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">operaciones</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">activaciones</span><span class="p">,</span> <span class="n">modo</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Operaciones de punto flotante de un pase 'adelante', 'atras' o 'jacobiano'."""</span>
+    <span class="n">n0</span> <span class="o">=</span> <span class="n">activaciones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">capa</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">capas</span><span class="p">):</span>
+        <span class="n">n_in</span><span class="p">,</span> <span class="n">n_out</span> <span class="o">=</span> <span class="n">activaciones</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">activaciones</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">size</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">capa</span><span class="p">,</span> <span class="n">Densa</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">modo</span> <span class="o">==</span> <span class="s2">"adelante"</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n_out</span> <span class="o">*</span> <span class="n">n_in</span> <span class="o">+</span> <span class="n">n_out</span>          <span class="c1"># W a + b</span>
+            <span class="k">elif</span> <span class="n">modo</span> <span class="o">==</span> <span class="s2">"atras"</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n_out</span> <span class="o">*</span> <span class="n">n_in</span> <span class="o">+</span> <span class="n">n_out</span> <span class="o">*</span> <span class="n">n_in</span>   <span class="c1"># W^T δ y el producto exterior δ a^T</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">total</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n_out</span> <span class="o">*</span> <span class="n">n_in</span> <span class="o">*</span> <span class="n">n0</span>             <span class="c1"># W @ M, con M de forma (n_in, n0)</span>
+        <span class="k">else</span><span class="p">:</span>                                              <span class="c1"># tanh, elemento a elemento</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">n_in</span> <span class="k">if</span> <span class="n">modo</span> <span class="o">==</span> <span class="s2">"adelante"</span> <span class="k">else</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n_in</span> <span class="k">if</span> <span class="n">modo</span> <span class="o">==</span> <span class="s2">"atras"</span> <span class="k">else</span> <span class="n">n_in</span> <span class="o">*</span> <span class="n">n0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">jacobiano_explicito</span><span class="p">(</span><span class="n">capas</span><span class="p">,</span> <span class="n">activaciones</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Forma J_L ··· J_1 (matriz n_L × n_0) multiplicando jacobianos de capa."""</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">activaciones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">capa</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">capas</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">capa</span><span class="p">,</span> <span class="n">Densa</span><span class="p">):</span>
+            <span class="n">M</span> <span class="o">=</span> <span class="n">capa</span><span class="o">.</span><span class="n">W</span> <span class="o">@</span> <span class="n">M</span>                                          <span class="c1"># (n_out, n_in) @ (n_in, n_0)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">M</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">activaciones</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">M</span>    <span class="c1"># diag(...) @ M sin formar la diagonal</span>
+    <span class="k">return</span> <span class="n">M</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">filas</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="mi">1024</span><span class="p">]:</span>
+    <span class="n">red</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+        <span class="n">red</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Densa</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">),</span> <span class="n">Tanh</span><span class="p">()]</span>
+    <span class="n">red</span> <span class="o">=</span> <span class="n">red</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">Densa</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">rng</span><span class="p">)]</span>                             <span class="c1"># salida escalar</span>
+    <span class="n">xn</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">acts_n</span> <span class="o">=</span> <span class="n">pase_adelante</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">xn</span><span class="p">)</span>
+    <span class="n">op_adel</span> <span class="o">=</span> <span class="n">operaciones</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">acts_n</span><span class="p">,</span> <span class="s2">"adelante"</span><span class="p">)</span>
+    <span class="n">filas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"ancho n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+                  <span class="s2">"operaciones: atrás / adelante"</span><span class="p">:</span> <span class="n">operaciones</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">acts_n</span><span class="p">,</span> <span class="s2">"atras"</span><span class="p">)</span> <span class="o">/</span> <span class="n">op_adel</span><span class="p">,</span>
+                  <span class="s2">"operaciones: jacobiano / adelante"</span><span class="p">:</span> <span class="n">operaciones</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">acts_n</span><span class="p">,</span> <span class="s2">"jacobiano"</span><span class="p">)</span> <span class="o">/</span> <span class="n">op_adel</span><span class="p">})</span>
+    <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">64</span><span class="p">:</span>
+        <span class="c1"># Con salida escalar, el jacobiano explícito (1 × n) debe coincidir con δ_0 del pase hacia atrás.</span>
+        <span class="n">deltas_n</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">pase_atras</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">acts_n</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+        <span class="n">dif_jac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">jacobiano_explicito</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">acts_n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">deltas_n</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="n">tabla_costo</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">filas</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"ancho n"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n = 64: diferencia máxima entre el jacobiano explícito y δ_0 = </span><span class="si">{</span><span class="n">dif_jac</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tabla_costo</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.2f}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>n = 64: diferencia máxima entre el jacobiano explícito y δ_0 = 9.7e-17
+</pre></div>
+</div>
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_1ad66">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_1ad66_level0_col0" class="col_heading level0 col0" >operaciones: atrás / adelante</th>
+      <th id="T_1ad66_level0_col1" class="col_heading level0 col1" >operaciones: jacobiano / adelante</th>
+    </tr>
+    <tr>
+      <th class="index_name level0" >ancho n</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_1ad66_level0_row0" class="row_heading level0 row0" >64</th>
+      <td id="T_1ad66_row0_col0" class="data row0 col0" >1.49</td>
+      <td id="T_1ad66_row0_col1" class="data row0 col1" >63.51</td>
+    </tr>
+    <tr>
+      <th id="T_1ad66_level0_row1" class="row_heading level0 row1" >128</th>
+      <td id="T_1ad66_row1_col0" class="data row1 col0" >1.50</td>
+      <td id="T_1ad66_row1_col1" class="data row1 col1" >127.50</td>
+    </tr>
+    <tr>
+      <th id="T_1ad66_level0_row2" class="row_heading level0 row2" >256</th>
+      <td id="T_1ad66_row2_col0" class="data row2 col0" >1.50</td>
+      <td id="T_1ad66_row2_col1" class="data row2 col1" >255.50</td>
+    </tr>
+    <tr>
+      <th id="T_1ad66_level0_row3" class="row_heading level0 row3" >512</th>
+      <td id="T_1ad66_row3_col0" class="data row3 col0" >1.50</td>
+      <td id="T_1ad66_row3_col1" class="data row3 col1" >511.50</td>
+    </tr>
+    <tr>
+      <th id="T_1ad66_level0_row4" class="row_heading level0 row4" >1024</th>
+      <td id="T_1ad66_row4_col0" class="data row4 col0" >1.50</td>
+      <td id="T_1ad66_row4_col1" class="data row4 col1" >1023.50</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">6.8</span><span class="p">,</span> <span class="mf">3.9</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tabla_costo</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">tabla_costo</span><span class="p">[</span><span class="s2">"operaciones: atrás / adelante"</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">COLORES</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"pase hacia atrás"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">tabla_costo</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">tabla_costo</span><span class="p">[</span><span class="s2">"operaciones: jacobiano / adelante"</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">COLORES</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"jacobiano explícito"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"ancho de las capas $n$"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"operaciones / operaciones del pase adelante"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Costo relativo al pase hacia adelante (conteo de operaciones)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/cap4_costo.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/04e609caba359c76a993b58a83f6668454b4e3075de901b90d911544324aa696.png" src="_images/04e609caba359c76a993b58a83f6668454b4e3075de901b90d911544324aa696.png" />
+</div>
+</div>
+<p>Para <span class="math notranslate nohighlight">\(n = 64\)</span> el jacobiano formado explícitamente y el <span class="math notranslate nohighlight">\(\delta_0\)</span> del pase hacia atrás difieren en <span class="math notranslate nohighlight">\(10^{-16}\)</span>: los dos órdenes de multiplicación dan el mismo vector, como garantiza la asociatividad.</p>
+<p>El costo, en cambio, es muy distinto. El pase hacia atrás cuesta 1.5 veces el pase hacia adelante para todos los anchos: cada capa densa hace un producto matriz-vector (<span class="math notranslate nohighlight">\(2n^2\)</span>) y un producto exterior (<span class="math notranslate nohighlight">\(n^2\)</span>) frente al único producto matriz-vector (<span class="math notranslate nohighlight">\(2n^2\)</span>) del pase hacia adelante. En la notación del teorema, <span class="math notranslate nohighlight">\(C_{\text{atrás}} \approx 1.5\,C_{\text{adel}}\)</span>, una constante independiente de <span class="math notranslate nohighlight">\(n\)</span>. Formar el jacobiano explícito cuesta del orden de <span class="math notranslate nohighlight">\(n\)</span> veces el pase hacia adelante (de 64 a 1024 veces en la tabla), porque cada paso multiplica matrices.</p>
+<div class="tip admonition">
+<p class="admonition-title">Resumen del capítulo</p>
+<p><strong>Lo esencial</strong></p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\delta_k\)</span> es el gradiente de la pérdida respecto de <span class="math notranslate nohighlight">\(a_k\)</span> con las capas posteriores fijas; se prueba por inducción descendente.</p></li>
+<li><p>El gradiente de los parámetros de la capa <span class="math notranslate nohighlight">\(k\)</span> es <span class="math notranslate nohighlight">\((\partial f_k/\partial\theta_k)^{\top}\delta_k\)</span>, porque <span class="math notranslate nohighlight">\(a_{k-1}\)</span> no depende de <span class="math notranslate nohighlight">\(\theta_k\)</span>.</p></li>
+<li><p>El pase hacia atrás solo necesita productos jacobiano-transpuesto por vector, cuyo costo es del orden de evaluar la capa.</p></li>
+<li><p>El costo de calcular el gradiente es un múltiplo constante del pase hacia adelante; el precio es guardar las activaciones.</p></li>
+</ul>
+<p><strong>Errores comunes</strong></p>
+<ul class="simple">
+<li><p>Usar <span class="math notranslate nohighlight">\(J_k\)</span> sin transponer, o evaluarlo en <span class="math notranslate nohighlight">\(a_k\)</span> en lugar de <span class="math notranslate nohighlight">\(a_{k-1}\)</span>.</p></li>
+<li><p>Multiplicar los jacobianos de izquierda a derecha: el resultado es el mismo, pero con productos de matrices.</p></li>
+<li><p>Olvidar que las activaciones del pase hacia adelante deben guardarse (o recalcularse) para el pase hacia atrás.</p></li>
+</ul>
+<p><strong>Qué practicar</strong></p>
+<ul class="simple">
+<li><p>Agregar una capa <em>softmax</em> con entropía cruzada y comprobar que <span class="math notranslate nohighlight">\(\delta_L = \hat{\boldsymbol{y}} - \boldsymbol{y}\)</span>.</p></li>
+<li><p>Implementar el producto <span class="math notranslate nohighlight">\(J^{\top}\delta\)</span> de una capa de <em>max pooling</em>.</p></li>
+</ul>
+</div>
+</section>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="03_paso_error_cuadratico.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">3. Longitud de paso para el error cuadrático medio</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="05_gradientes_convolucion.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">5. Gradientes de una capa convolucional</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enunciado">4.1. Enunciado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#convenciones">4.2. Convenciones</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demostracion-de-la-primera-identidad">4.3. Demostración de la primera identidad</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demostracion-de-la-segunda-identidad">4.4. Demostración de la segunda identidad</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#costo-del-pase-hacia-atras">4.5. Costo del pase hacia atrás</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verificacion-numerica">4.6. Verificación numérica</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exactitud">Exactitud</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#costo">Costo</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por Anyely
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

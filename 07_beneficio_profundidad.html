@@ -1,0 +1,882 @@
+
+<!DOCTYPE html>
+
+
+<html lang="es" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>7. Beneficio de la profundidad &#8212; Demostraciones y cálculos de Deep Learning</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=55c26ed414f5f8a31ebb" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-thebe.css?v=4fa983c6" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/autores.css?v=fc0dcfce" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb" />
+
+    <script src="_static/documentation_options.js?v=78d55cf8"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>let toggleHintShow = 'Haz clic para mostrar';</script>
+    <script>let toggleHintHide = 'Haz clic para ocultar';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="_static/togglebutton.js?v=b8b12719"></script>
+    <script src="_static/translations.js?v=d190bf04"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script async="async" src="_static/sphinx-thebe.js?v=c100c467"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '07_beneficio_profundidad';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Índice" href="genindex.html" />
+    <link rel="search" title="Búsqueda" href="search.html" />
+    <link rel="next" title="Referencias" href="08_referencias.html" />
+    <link rel="prev" title="6. Campo receptivo de capas convolucionales apiladas" href="06_campo_receptivo.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="es"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Saltar al contenido principal</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Volver arriba</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Advertencia de versión"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Navegación del sitio">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="En esta página">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="intro.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Demostraciones y cálculos de Deep Learning</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><div class="sidebar-autores">
+  <div class="autor">
+    <img src="_static/autores/anyely.jpg" alt="Anyely">
+    <p class="autor-nombre">Anyely</p>
+  </div>
+</div></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Búsqueda</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="intro.html">
+                    Demostraciones y cálculos de Deep Learning
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Clase 2. Perceptrón multicapa</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_gradiente_descendente_mlp.html">1. Cinco iteraciones de gradiente descendente en un MLP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_derivada_sigmoide.html">2. Derivada de la sigmoide logística</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_paso_error_cuadratico.html">3. Longitud de paso para el error cuadrático medio</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Clase 3. Redes convolucionales</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="04_retropropagacion.html">4. Retropropagación como regla de la cadena en modo inverso</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_gradientes_convolucion.html">5. Gradientes de una capa convolucional</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_campo_receptivo.html">6. Campo receptivo de capas convolucionales apiladas</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">7. Beneficio de la profundidad</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Referencias</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="08_referencias.html">Referencias</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/Anyita-12/Bono-Deep-Learning" target="_blank"
+   class="btn btn-sm btn-source-repository-button"
+   title="Repositorio de origen"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Descarga esta pagina">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/07_beneficio_profundidad.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Descargar archivo fuente"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Imprimir en PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Modo de pantalla completa"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Tema" data-bs-title="Tema"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Claro"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Oscuro"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="Sistema"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Búsqueda" aria-label="Búsqueda" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>7. Beneficio de la profundidad</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contenido </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enunciado">7.1. Enunciado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#preparacion-la-funcion-tienda">7.2. Preparación: la función tienda</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-1-una-red-profunda-y-estrecha">7.3. Parte 1: una red profunda y estrecha</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-2-2-k-tramos-lineales">7.4. Parte 2: <span class="math notranslate nohighlight">\(2^k\)</span> tramos lineales</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-3-una-sola-capa-oculta-necesita-muchas-neuronas">7.5. Parte 3: una sola capa oculta necesita muchas neuronas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#observacion-el-minimo-exacto-es-2-k">7.6. Observación: el mínimo exacto es <span class="math notranslate nohighlight">\(2^k\)</span></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verificacion-numerica">7.7. Verificación numérica</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="beneficio-de-la-profundidad">
+<h1>7. Beneficio de la profundidad<a class="headerlink" href="#beneficio-de-la-profundidad" title="Link to this heading">#</a></h1>
+<p>El teorema de aproximación universal no distingue entre redes anchas y redes profundas. El Theorem 3.4 de la clase da un ejemplo exacto en el que la profundidad ahorra un número exponencial de neuronas: la composición repetida de la función «tienda». El argumento se debe a Telgarsky (2016). En este capítulo demuestro las tres partes del teorema, muestro que la cota de la tercera parte se puede mejorar de <span class="math notranslate nohighlight">\(2^k-1\)</span> a <span class="math notranslate nohighlight">\(2^k\)</span> y compruebo todo numéricamente.</p>
+<section id="enunciado">
+<h2>7.1. Enunciado<a class="headerlink" href="#enunciado" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Símbolo</p></th>
+<th class="head"><p>Forma</p></th>
+<th class="head"><p>Papel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(x\)</span></p></td>
+<td><p>escalar en <span class="math notranslate nohighlight">\([0,1]\)</span></p></td>
+<td><p>entrada</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathrm{ReLU}(z) = \max\{0, z\}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}\to\mathbb{R}\)</span></p></td>
+<td><p>activación</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}\to\mathbb{R}\)</span></p></td>
+<td><p>función tienda, <span class="math notranslate nohighlight">\(m(x) = 2\,\mathrm{ReLU}(x) - 4\,\mathrm{ReLU}(x-\tfrac12)\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m^{\circ k} = m\circ\cdots\circ m\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(\mathbb{R}\to\mathbb{R}\)</span></p></td>
+<td><p>composición de <span class="math notranslate nohighlight">\(m\)</span> consigo misma <span class="math notranslate nohighlight">\(k\)</span> veces</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N\)</span></p></td>
+<td><p>entero</p></td>
+<td><p>número de neuronas de una red de una sola capa oculta</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Teorema.</strong> Para todo <span class="math notranslate nohighlight">\(k\ge1\)</span>:</p>
+<ol class="arabic simple">
+<li><p><span class="math notranslate nohighlight">\(m^{\circ k}\)</span> se calcula exactamente sobre <span class="math notranslate nohighlight">\([0,1]\)</span> con una red ReLU de <span class="math notranslate nohighlight">\(k\)</span> capas ocultas de ancho 2.</p></li>
+<li><p><span class="math notranslate nohighlight">\(m^{\circ k}\)</span> tiene <span class="math notranslate nohighlight">\(2^k\)</span> tramos lineales en <span class="math notranslate nohighlight">\([0,1]\)</span>.</p></li>
+<li><p>Toda red ReLU de una sola capa oculta que coincida con <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> en <span class="math notranslate nohighlight">\([0,1]\)</span> tiene al menos <span class="math notranslate nohighlight">\(2^k-1\)</span> neuronas.</p></li>
+</ol>
+<p><strong>Tramos lineales.</strong> Una función continua <span class="math notranslate nohighlight">\(f:[0,1]\to\mathbb{R}\)</span> tiene <span class="math notranslate nohighlight">\(N\)</span> tramos lineales si existen <span class="math notranslate nohighlight">\(0 = x_0 &lt; x_1 &lt; \dots &lt; x_N = 1\)</span> tales que <span class="math notranslate nohighlight">\(f\)</span> es afín en cada <span class="math notranslate nohighlight">\([x_{j-1}, x_j]\)</span> y las pendientes de tramos consecutivos son distintas. Los puntos <span class="math notranslate nohighlight">\(x_1,\dots,x_{N-1}\)</span> son los <strong>puntos de quiebre</strong>. Exigir pendientes distintas impide contar como dos tramos lo que es un solo segmento, así que el número de tramos queda bien definido: es el número de puntos interiores en los que <span class="math notranslate nohighlight">\(f\)</span> no es afín en ningún entorno, más uno.</p>
+</section>
+<section id="preparacion-la-funcion-tienda">
+<h2>7.2. Preparación: la función tienda<a class="headerlink" href="#preparacion-la-funcion-tienda" title="Link to this heading">#</a></h2>
+<p>Para <span class="math notranslate nohighlight">\(x\in[0,1]\)</span>, <span class="math notranslate nohighlight">\(\mathrm{ReLU}(x) = x\)</span>, y <span class="math notranslate nohighlight">\(\mathrm{ReLU}(x-\tfrac12)\)</span> vale <span class="math notranslate nohighlight">\(0\)</span> si <span class="math notranslate nohighlight">\(x\le\tfrac12\)</span> y <span class="math notranslate nohighlight">\(x-\tfrac12\)</span> si <span class="math notranslate nohighlight">\(x\ge\tfrac12\)</span>. Entonces</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}
+m(x) = \begin{cases} 2x, &amp; 0\le x\le\tfrac12,\\ 2x - 4\big(x-\tfrac12\big) = 2-2x, &amp; \tfrac12\le x\le 1, \end{cases}
+\end{split}\]</div>
+<p>con <span class="math notranslate nohighlight">\(m(0) = 0\)</span>, <span class="math notranslate nohighlight">\(m(\tfrac12) = 1\)</span> y <span class="math notranslate nohighlight">\(m(1) = 0\)</span>. En particular <span class="math notranslate nohighlight">\(m([0,1]) = [0,1]\)</span>, de modo que <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> lleva <span class="math notranslate nohighlight">\([0,1]\)</span> en <span class="math notranslate nohighlight">\([0,1]\)</span> para todo <span class="math notranslate nohighlight">\(k\)</span>.</p>
+</section>
+<section id="parte-1-una-red-profunda-y-estrecha">
+<h2>7.3. Parte 1: una red profunda y estrecha<a class="headerlink" href="#parte-1-una-red-profunda-y-estrecha" title="Link to this heading">#</a></h2>
+<p><strong>Construcción.</strong> Defino <span class="math notranslate nohighlight">\(y_0 = x\)</span> y, para cada capa oculta <span class="math notranslate nohighlight">\(r = 1,\dots,k\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[
+h^{(r)}_1 = \mathrm{ReLU}(y_{r-1}), \qquad h^{(r)}_2 = \mathrm{ReLU}\big(y_{r-1}-\tfrac12\big), \qquad y_r = 2h^{(r)}_1 - 4h^{(r)}_2 .
+\]</div>
+<p>La capa <span class="math notranslate nohighlight">\(r\)</span> tiene dos neuronas. Su entrada <span class="math notranslate nohighlight">\(y_{r-1}\)</span> es una combinación afín de las salidas de la capa <span class="math notranslate nohighlight">\(r-1\)</span> (los pesos <span class="math notranslate nohighlight">\(2\)</span> y <span class="math notranslate nohighlight">\(-4\)</span>), así que la red es una red ReLU estándar: los pesos de entrada de cada capa son <span class="math notranslate nohighlight">\((1,1)\)</span> multiplicados por <span class="math notranslate nohighlight">\((2,-4)\)</span>, los sesgos son <span class="math notranslate nohighlight">\((0,-\tfrac12)\)</span>, y los pesos de la capa de salida son <span class="math notranslate nohighlight">\((2,-4)\)</span>.</p>
+<p><strong>Prueba.</strong> Por definición de <span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(y_r = m(y_{r-1})\)</span> para todo <span class="math notranslate nohighlight">\(r\)</span>. Por inducción, <span class="math notranslate nohighlight">\(y_r = m^{\circ r}(x)\)</span>: para <span class="math notranslate nohighlight">\(r = 1\)</span> es <span class="math notranslate nohighlight">\(m(x)\)</span>, y si <span class="math notranslate nohighlight">\(y_{r-1} = m^{\circ(r-1)}(x)\)</span>, entonces <span class="math notranslate nohighlight">\(y_r = m(m^{\circ(r-1)}(x)) = m^{\circ r}(x)\)</span>. La salida de la red es <span class="math notranslate nohighlight">\(y_k = m^{\circ k}(x)\)</span>. La red usa <span class="math notranslate nohighlight">\(2k\)</span> neuronas en total. <span class="math notranslate nohighlight">\(\blacksquare\)</span></p>
+</section>
+<section id="parte-2-2-k-tramos-lineales">
+<h2>7.4. Parte 2: <span class="math notranslate nohighlight">\(2^k\)</span> tramos lineales<a class="headerlink" href="#parte-2-2-k-tramos-lineales" title="Link to this heading">#</a></h2>
+<p>Contar tramos no basta para hacer la inducción: hay que saber qué hace <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> en cada tramo para saber qué hace <span class="math notranslate nohighlight">\(m\)</span> después. Por eso pruebo una afirmación más fuerte.</p>
+<p><strong>Afirmación <span class="math notranslate nohighlight">\(Q(k)\)</span>.</strong> Divido <span class="math notranslate nohighlight">\([0,1]\)</span> en los <span class="math notranslate nohighlight">\(2^k\)</span> intervalos <span class="math notranslate nohighlight">\(I^k_j = \big[\tfrac{j-1}{2^k}, \tfrac{j}{2^k}\big]\)</span>, <span class="math notranslate nohighlight">\(j = 1,\dots,2^k\)</span>. En cada <span class="math notranslate nohighlight">\(I^k_j\)</span>, <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> es afín; si <span class="math notranslate nohighlight">\(j\)</span> es impar, crece de <span class="math notranslate nohighlight">\(0\)</span> a <span class="math notranslate nohighlight">\(1\)</span>, y si <span class="math notranslate nohighlight">\(j\)</span> es par, decrece de <span class="math notranslate nohighlight">\(1\)</span> a <span class="math notranslate nohighlight">\(0\)</span>.</p>
+<p><strong>Caso base, <span class="math notranslate nohighlight">\(k=1\)</span>.</strong> Es la expresión por ramas de la sección 7.2: <span class="math notranslate nohighlight">\(m\)</span> crece de 0 a 1 en <span class="math notranslate nohighlight">\(I^1_1 = [0,\tfrac12]\)</span> y decrece de 1 a 0 en <span class="math notranslate nohighlight">\(I^1_2 = [\tfrac12, 1]\)</span>.</p>
+<p><strong>Paso inductivo.</strong> Supongo <span class="math notranslate nohighlight">\(Q(k)\)</span> y fijo <span class="math notranslate nohighlight">\(j\)</span>. Llamo <span class="math notranslate nohighlight">\(\phi\)</span> a la restricción de <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> a <span class="math notranslate nohighlight">\(I^k_j\)</span>: es afín y biyectiva sobre <span class="math notranslate nohighlight">\([0,1]\)</span>. El punto medio de <span class="math notranslate nohighlight">\(I^k_j\)</span> separa sus dos mitades, que son <span class="math notranslate nohighlight">\(I^{k+1}_{2j-1}\)</span> (índice impar) e <span class="math notranslate nohighlight">\(I^{k+1}_{2j}\)</span> (índice par), y <span class="math notranslate nohighlight">\(\phi\)</span> lo envía a <span class="math notranslate nohighlight">\(\tfrac12\)</span>. Como <span class="math notranslate nohighlight">\(m^{\circ(k+1)} = m\circ\phi\)</span> en <span class="math notranslate nohighlight">\(I^k_j\)</span>:</p>
+<ul class="simple">
+<li><p><em>Si <span class="math notranslate nohighlight">\(j\)</span> es impar,</em> <span class="math notranslate nohighlight">\(\phi\)</span> crece de <span class="math notranslate nohighlight">\(0\)</span> a <span class="math notranslate nohighlight">\(1\)</span>. En la primera mitad <span class="math notranslate nohighlight">\(\phi\in[0,\tfrac12]\)</span> y <span class="math notranslate nohighlight">\(m\circ\phi = 2\phi\)</span> crece de <span class="math notranslate nohighlight">\(0\)</span> a <span class="math notranslate nohighlight">\(1\)</span>. En la segunda mitad <span class="math notranslate nohighlight">\(\phi\in[\tfrac12,1]\)</span> y <span class="math notranslate nohighlight">\(m\circ\phi = 2-2\phi\)</span> decrece de <span class="math notranslate nohighlight">\(1\)</span> a <span class="math notranslate nohighlight">\(0\)</span>.</p></li>
+<li><p><em>Si <span class="math notranslate nohighlight">\(j\)</span> es par,</em> <span class="math notranslate nohighlight">\(\phi\)</span> decrece de <span class="math notranslate nohighlight">\(1\)</span> a <span class="math notranslate nohighlight">\(0\)</span>. En la primera mitad <span class="math notranslate nohighlight">\(\phi\in[\tfrac12,1]\)</span> y <span class="math notranslate nohighlight">\(m\circ\phi = 2-2\phi\)</span> crece de <span class="math notranslate nohighlight">\(0\)</span> a <span class="math notranslate nohighlight">\(1\)</span>. En la segunda mitad <span class="math notranslate nohighlight">\(\phi\in[0,\tfrac12]\)</span> y <span class="math notranslate nohighlight">\(m\circ\phi = 2\phi\)</span> decrece de <span class="math notranslate nohighlight">\(1\)</span> a <span class="math notranslate nohighlight">\(0\)</span>.</p></li>
+</ul>
+<p>En ambos casos <span class="math notranslate nohighlight">\(m\circ\phi\)</span> es afín en cada mitad (composición de funciones afines), crece de 0 a 1 en la mitad de índice impar y decrece de 1 a 0 en la de índice par. Esto es <span class="math notranslate nohighlight">\(Q(k+1)\)</span>.</p>
+<p><strong>Conclusión.</strong> Por <span class="math notranslate nohighlight">\(Q(k)\)</span>, <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> es afín en cada <span class="math notranslate nohighlight">\(I^k_j\)</span> y lleva un intervalo de longitud <span class="math notranslate nohighlight">\(2^{-k}\)</span> sobre <span class="math notranslate nohighlight">\([0,1]\)</span>, de modo que su pendiente es <span class="math notranslate nohighlight">\(+2^k\)</span> en los intervalos impares y <span class="math notranslate nohighlight">\(-2^k\)</span> en los pares. Las pendientes de intervalos consecutivos son distintas, así que <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> tiene exactamente <span class="math notranslate nohighlight">\(2^k\)</span> tramos lineales, con puntos de quiebre <span class="math notranslate nohighlight">\(j/2^k\)</span>, <span class="math notranslate nohighlight">\(j = 1,\dots,2^k-1\)</span>. <span class="math notranslate nohighlight">\(\blacksquare\)</span></p>
+</section>
+<section id="parte-3-una-sola-capa-oculta-necesita-muchas-neuronas">
+<h2>7.5. Parte 3: una sola capa oculta necesita muchas neuronas<a class="headerlink" href="#parte-3-una-sola-capa-oculta-necesita-muchas-neuronas" title="Link to this heading">#</a></h2>
+<p>Una red ReLU de una capa oculta con <span class="math notranslate nohighlight">\(N\)</span> neuronas calcula</p>
+<div class="math notranslate nohighlight">
+\[
+f(x) = c + \sum_{i=1}^{N} a_i\,\mathrm{ReLU}(w_i x + b_i), \qquad a_i, w_i, b_i, c\in\mathbb{R}.
+\]</div>
+<p><strong>Paso 1 (dónde puede quebrarse <span class="math notranslate nohighlight">\(f\)</span>).</strong> Si <span class="math notranslate nohighlight">\(w_i = 0\)</span>, la neurona <span class="math notranslate nohighlight">\(i\)</span> es constante. Si <span class="math notranslate nohighlight">\(w_i\ne0\)</span>, <span class="math notranslate nohighlight">\(\mathrm{ReLU}(w_ix+b_i)\)</span> es afín a cada lado de <span class="math notranslate nohighlight">\(x = -b_i/w_i\)</span> y solo puede quebrarse en ese punto. Sea <span class="math notranslate nohighlight">\(P = \{-b_i/w_i : w_i\ne0\}\)</span>; tiene a lo sumo <span class="math notranslate nohighlight">\(N\)</span> elementos. En cualquier intervalo abierto que no contenga puntos de <span class="math notranslate nohighlight">\(P\)</span>, <span class="math notranslate nohighlight">\(f\)</span> es una suma de funciones afines y, por lo tanto, afín.</p>
+<p><strong>Paso 2 (cada quiebre de <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> está en <span class="math notranslate nohighlight">\(P\)</span>).</strong> Supongo que <span class="math notranslate nohighlight">\(f = m^{\circ k}\)</span> en <span class="math notranslate nohighlight">\([0,1]\)</span> y tomo un punto de quiebre <span class="math notranslate nohighlight">\(x^\ast = j/2^k\in(0,1)\)</span>. Si <span class="math notranslate nohighlight">\(x^\ast\notin P\)</span>, como <span class="math notranslate nohighlight">\(P\)</span> es finito existe un intervalo abierto alrededor de <span class="math notranslate nohighlight">\(x^\ast\)</span>, contenido en <span class="math notranslate nohighlight">\((0,1)\)</span>, sin puntos de <span class="math notranslate nohighlight">\(P\)</span>. En él <span class="math notranslate nohighlight">\(f\)</span> es afín, y como <span class="math notranslate nohighlight">\(f = m^{\circ k}\)</span> allí, <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> sería afín cerca de <span class="math notranslate nohighlight">\(x^\ast\)</span>. Esto contradice que las pendientes a ambos lados de <span class="math notranslate nohighlight">\(x^\ast\)</span> sean <span class="math notranslate nohighlight">\(+2^k\)</span> y <span class="math notranslate nohighlight">\(-2^k\)</span>. Por lo tanto <span class="math notranslate nohighlight">\(x^\ast\in P\)</span>.</p>
+<p><strong>Conclusión.</strong> Los <span class="math notranslate nohighlight">\(2^k-1\)</span> puntos de quiebre están en <span class="math notranslate nohighlight">\(P\)</span>, así que <span class="math notranslate nohighlight">\(2^k-1\le|P|\le N\)</span>. <span class="math notranslate nohighlight">\(\blacksquare\)</span></p>
+</section>
+<section id="observacion-el-minimo-exacto-es-2-k">
+<h2>7.6. Observación: el mínimo exacto es <span class="math notranslate nohighlight">\(2^k\)</span><a class="headerlink" href="#observacion-el-minimo-exacto-es-2-k" title="Link to this heading">#</a></h2>
+<p>La parte 3 se puede mejorar en una unidad, y la nueva cota se alcanza.</p>
+<p><strong>Proposición.</strong> Toda red ReLU de una capa oculta que coincide con <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> en <span class="math notranslate nohighlight">\([0,1]\)</span> tiene al menos <span class="math notranslate nohighlight">\(2^k\)</span> neuronas, y existe una con exactamente <span class="math notranslate nohighlight">\(2^k\)</span>.</p>
+<p><em>Cota inferior.</em> Supongo que <span class="math notranslate nohighlight">\(N = 2^k-1\)</span>. Por la parte 3, <span class="math notranslate nohighlight">\(P\)</span> contiene los <span class="math notranslate nohighlight">\(2^k-1\)</span> quiebres y <span class="math notranslate nohighlight">\(|P|\le N\)</span>, así que cada neurona tiene <span class="math notranslate nohighlight">\(w_i\ne0\)</span> y su punto de quiebre <span class="math notranslate nohighlight">\(x_{j(i)}\)</span> es uno de los <span class="math notranslate nohighlight">\(j/2^k\)</span>, distinto para cada neurona. Uso la identidad <span class="math notranslate nohighlight">\(\mathrm{ReLU}(-z) = \mathrm{ReLU}(z) - z\)</span>:</p>
+<ul class="simple">
+<li><p>si <span class="math notranslate nohighlight">\(w_i &gt; 0\)</span>: <span class="math notranslate nohighlight">\(a_i\,\mathrm{ReLU}(w_i(x - x_{j(i)})) = \kappa_i\,\mathrm{ReLU}(x-x_{j(i)})\)</span>, con <span class="math notranslate nohighlight">\(\kappa_i = a_i|w_i|\)</span>;</p></li>
+<li><p>si <span class="math notranslate nohighlight">\(w_i &lt; 0\)</span>: <span class="math notranslate nohighlight">\(a_i\,\mathrm{ReLU}(-|w_i|(x - x_{j(i)})) = \kappa_i\big[\mathrm{ReLU}(x-x_{j(i)}) - (x - x_{j(i)})\big]\)</span>, con <span class="math notranslate nohighlight">\(\kappa_i = a_i|w_i|\)</span>.</p></li>
+</ul>
+<p>Sumando, <span class="math notranslate nohighlight">\(f(x) = c' + \beta x + \sum_i \kappa_i\,\mathrm{ReLU}(x - x_{j(i)})\)</span> con <span class="math notranslate nohighlight">\(\beta = -\sum_{i:\,w_i&lt;0}\kappa_i\)</span>. En <span class="math notranslate nohighlight">\([0, 2^{-k})\)</span> todos los términos <span class="math notranslate nohighlight">\(\mathrm{ReLU}(x-x_{j(i)})\)</span> son nulos, así que la pendiente de <span class="math notranslate nohighlight">\(f\)</span> en el primer tramo es <span class="math notranslate nohighlight">\(\beta\)</span>. En cada quiebre la pendiente de <span class="math notranslate nohighlight">\(f\)</span> cambia en <span class="math notranslate nohighlight">\(\kappa_i\)</span>. Para que <span class="math notranslate nohighlight">\(f = m^{\circ k}\)</span>, la pendiente debe pasar de <span class="math notranslate nohighlight">\(+2^k\)</span> a <span class="math notranslate nohighlight">\(-2^k\)</span> o al revés, así que <span class="math notranslate nohighlight">\(\kappa_i = \pm 2^{k+1}\)</span> para todo <span class="math notranslate nohighlight">\(i\)</span>, y <span class="math notranslate nohighlight">\(\beta\)</span> es una suma de múltiplos de <span class="math notranslate nohighlight">\(2^{k+1}\)</span>. Pero la pendiente del primer tramo debe ser <span class="math notranslate nohighlight">\(2^k\)</span>, que no es múltiplo de <span class="math notranslate nohighlight">\(2^{k+1}\)</span>. La contradicción muestra que <span class="math notranslate nohighlight">\(N\ge 2^k\)</span>.</p>
+<p><em>Construcción con <span class="math notranslate nohighlight">\(2^k\)</span> neuronas.</em> Sean <span class="math notranslate nohighlight">\(x_j = j/2^k\)</span> y <span class="math notranslate nohighlight">\(\kappa_j = (-1)^j\,2^{k+1}\)</span> para <span class="math notranslate nohighlight">\(j = 1,\dots,2^k-1\)</span>. La red</p>
+<div class="math notranslate nohighlight">
+\[
+g(x) = 2^k\,\mathrm{ReLU}(x) + \sum_{j=1}^{2^k-1}\kappa_j\,\mathrm{ReLU}(x - x_j)
+\]</div>
+<p>tiene <span class="math notranslate nohighlight">\(2^k\)</span> neuronas, vale <span class="math notranslate nohighlight">\(0\)</span> en <span class="math notranslate nohighlight">\(x=0\)</span>, tiene pendiente <span class="math notranslate nohighlight">\(2^k\)</span> en el primer tramo y cambia de pendiente en <span class="math notranslate nohighlight">\(\kappa_j\)</span> en cada <span class="math notranslate nohighlight">\(x_j\)</span>. Sus pendientes son, por tanto, <span class="math notranslate nohighlight">\(+2^k, -2^k, +2^k,\dots\)</span> en los mismos intervalos que <span class="math notranslate nohighlight">\(m^{\circ k}\)</span>. Dos funciones continuas y afines a trozos con las mismas pendientes en los mismos intervalos y el mismo valor en <span class="math notranslate nohighlight">\(0\)</span> coinciden en <span class="math notranslate nohighlight">\([0,1]\)</span>. <span class="math notranslate nohighlight">\(\blacksquare\)</span></p>
+<p>En resumen, la red profunda usa <span class="math notranslate nohighlight">\(2k\)</span> neuronas y la mejor red de una capa usa <span class="math notranslate nohighlight">\(2^k\)</span>.</p>
+</section>
+<section id="verificacion-numerica">
+<h2>7.7. Verificación numérica<a class="headerlink" href="#verificacion-numerica" title="Link to this heading">#</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="c1"># Estilo común de las figuras: fondo blanco opaco, legible en modo claro y oscuro.</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+    <span class="s2">"figure.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"axes.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span> <span class="s2">"savefig.facecolor"</span><span class="p">:</span> <span class="s2">"white"</span><span class="p">,</span>
+    <span class="s2">"axes.spines.top"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"axes.spines.right"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"axes.grid"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"grid.color"</span><span class="p">:</span> <span class="s2">"#e6e6e6"</span><span class="p">,</span> <span class="s2">"grid.linewidth"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span>
+    <span class="s2">"axes.edgecolor"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span> <span class="s2">"axes.labelcolor"</span><span class="p">:</span> <span class="s2">"#191919"</span><span class="p">,</span>
+    <span class="s2">"xtick.color"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span> <span class="s2">"ytick.color"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span>
+    <span class="s2">"lines.linewidth"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"lines.markersize"</span><span class="p">:</span> <span class="mi">7</span><span class="p">,</span>
+    <span class="s2">"font.size"</span><span class="p">:</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"axes.titlesize"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"legend.frameon"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"figure.dpi"</span><span class="p">:</span> <span class="mi">110</span><span class="p">,</span>
+<span class="p">})</span>
+<span class="c1"># Paleta categórica validada (orden fijo).</span>
+<span class="n">COLORES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">,</span> <span class="s2">"#f2a600"</span><span class="p">,</span> <span class="s2">"#6a4ce2"</span><span class="p">,</span> <span class="s2">"#ec4647"</span><span class="p">]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.precision"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">relu</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tienda</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">relu</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">relu</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tienda_compuesta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">tienda</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">red_profunda</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""k capas ocultas de ancho 2 (sección 7.3). x: forma (n,). Devuelve forma (n,)."""</span>
+    <span class="n">W_in</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]);</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">]);</span> <span class="n">w_out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.0</span><span class="p">])</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">x</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="n">relu</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">W_in</span><span class="p">)</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>      <span class="c1"># activaciones de la capa, forma (n, 2)</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">H</span> <span class="o">@</span> <span class="n">w_out</span>                          <span class="c1"># combinación afín que alimenta la capa siguiente</span>
+    <span class="k">return</span> <span class="n">y</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">red_superficial</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Red de una capa oculta con 2^k neuronas (sección 7.6). x: forma (n,)."""</span>
+    <span class="n">quiebres</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span>                         <span class="c1"># forma (2^k - 1,)</span>
+    <span class="n">kappa</span> <span class="o">=</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span> <span class="o">**</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span><span class="p">)</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>           <span class="c1"># forma (2^k - 1,)</span>
+    <span class="k">return</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span> <span class="o">*</span> <span class="n">relu</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">+</span> <span class="n">relu</span><span class="p">(</span><span class="n">x</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">-</span> <span class="n">quiebres</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:])</span> <span class="o">@</span> <span class="n">kappa</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contar_tramos</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">refinamiento</span><span class="o">=</span><span class="mi">6</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Cuenta tramos lineales de f en [0, 1] usando una malla diádica más fina que los quiebres."""</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="n">refinamiento</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">**</span> <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="n">refinamiento</span><span class="p">)</span>
+    <span class="n">pendientes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">pendientes</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">))</span>
+
+<span class="n">x_prueba</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10_001</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">10_000</span><span class="p">)])</span>
+<span class="n">filas</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">9</span><span class="p">):</span>
+    <span class="n">exacta</span> <span class="o">=</span> <span class="n">tienda_compuesta</span><span class="p">(</span><span class="n">x_prueba</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+    <span class="n">filas</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"k"</span><span class="p">:</span> <span class="n">k</span><span class="p">,</span>
+                  <span class="s2">"tramos de m∘k"</span><span class="p">:</span> <span class="n">contar_tramos</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">tienda_compuesta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">k</span><span class="p">),</span>
+                  <span class="s2">"2^k"</span><span class="p">:</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span><span class="p">,</span>
+                  <span class="s2">"neuronas red profunda (2k)"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span>
+                  <span class="s2">"neuronas red superficial (2^k)"</span><span class="p">:</span> <span class="mi">2</span><span class="o">**</span><span class="n">k</span><span class="p">,</span>
+                  <span class="s2">"error máx. red profunda"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">red_profunda</span><span class="p">(</span><span class="n">x_prueba</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="n">exacta</span><span class="p">)),</span>
+                  <span class="s2">"error máx. red superficial"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">red_superficial</span><span class="p">(</span><span class="n">x_prueba</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="n">exacta</span><span class="p">))})</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">filas</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"k"</span><span class="p">)</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"error máx. red profunda"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"error máx. red superficial"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1e}</span><span class="s2">"</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_fdfaf">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_fdfaf_level0_col0" class="col_heading level0 col0" >tramos de m∘k</th>
+      <th id="T_fdfaf_level0_col1" class="col_heading level0 col1" >2^k</th>
+      <th id="T_fdfaf_level0_col2" class="col_heading level0 col2" >neuronas red profunda (2k)</th>
+      <th id="T_fdfaf_level0_col3" class="col_heading level0 col3" >neuronas red superficial (2^k)</th>
+      <th id="T_fdfaf_level0_col4" class="col_heading level0 col4" >error máx. red profunda</th>
+      <th id="T_fdfaf_level0_col5" class="col_heading level0 col5" >error máx. red superficial</th>
+    </tr>
+    <tr>
+      <th class="index_name level0" >k</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+      <th class="blank col3" >&nbsp;</th>
+      <th class="blank col4" >&nbsp;</th>
+      <th class="blank col5" >&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_fdfaf_level0_row0" class="row_heading level0 row0" >1</th>
+      <td id="T_fdfaf_row0_col0" class="data row0 col0" >2</td>
+      <td id="T_fdfaf_row0_col1" class="data row0 col1" >2</td>
+      <td id="T_fdfaf_row0_col2" class="data row0 col2" >2</td>
+      <td id="T_fdfaf_row0_col3" class="data row0 col3" >2</td>
+      <td id="T_fdfaf_row0_col4" class="data row0 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row0_col5" class="data row0 col5" >0.0e+00</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row1" class="row_heading level0 row1" >2</th>
+      <td id="T_fdfaf_row1_col0" class="data row1 col0" >4</td>
+      <td id="T_fdfaf_row1_col1" class="data row1 col1" >4</td>
+      <td id="T_fdfaf_row1_col2" class="data row1 col2" >4</td>
+      <td id="T_fdfaf_row1_col3" class="data row1 col3" >4</td>
+      <td id="T_fdfaf_row1_col4" class="data row1 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row1_col5" class="data row1 col5" >0.0e+00</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row2" class="row_heading level0 row2" >3</th>
+      <td id="T_fdfaf_row2_col0" class="data row2 col0" >8</td>
+      <td id="T_fdfaf_row2_col1" class="data row2 col1" >8</td>
+      <td id="T_fdfaf_row2_col2" class="data row2 col2" >6</td>
+      <td id="T_fdfaf_row2_col3" class="data row2 col3" >8</td>
+      <td id="T_fdfaf_row2_col4" class="data row2 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row2_col5" class="data row2 col5" >0.0e+00</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row3" class="row_heading level0 row3" >4</th>
+      <td id="T_fdfaf_row3_col0" class="data row3 col0" >16</td>
+      <td id="T_fdfaf_row3_col1" class="data row3 col1" >16</td>
+      <td id="T_fdfaf_row3_col2" class="data row3 col2" >8</td>
+      <td id="T_fdfaf_row3_col3" class="data row3 col3" >16</td>
+      <td id="T_fdfaf_row3_col4" class="data row3 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row3_col5" class="data row3 col5" >1.4e-14</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row4" class="row_heading level0 row4" >5</th>
+      <td id="T_fdfaf_row4_col0" class="data row4 col0" >32</td>
+      <td id="T_fdfaf_row4_col1" class="data row4 col1" >32</td>
+      <td id="T_fdfaf_row4_col2" class="data row4 col2" >10</td>
+      <td id="T_fdfaf_row4_col3" class="data row4 col3" >32</td>
+      <td id="T_fdfaf_row4_col4" class="data row4 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row4_col5" class="data row4 col5" >5.7e-14</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row5" class="row_heading level0 row5" >6</th>
+      <td id="T_fdfaf_row5_col0" class="data row5 col0" >64</td>
+      <td id="T_fdfaf_row5_col1" class="data row5 col1" >64</td>
+      <td id="T_fdfaf_row5_col2" class="data row5 col2" >12</td>
+      <td id="T_fdfaf_row5_col3" class="data row5 col3" >64</td>
+      <td id="T_fdfaf_row5_col4" class="data row5 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row5_col5" class="data row5 col5" >3.8e-13</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row6" class="row_heading level0 row6" >7</th>
+      <td id="T_fdfaf_row6_col0" class="data row6 col0" >128</td>
+      <td id="T_fdfaf_row6_col1" class="data row6 col1" >128</td>
+      <td id="T_fdfaf_row6_col2" class="data row6 col2" >14</td>
+      <td id="T_fdfaf_row6_col3" class="data row6 col3" >128</td>
+      <td id="T_fdfaf_row6_col4" class="data row6 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row6_col5" class="data row6 col5" >1.8e-12</td>
+    </tr>
+    <tr>
+      <th id="T_fdfaf_level0_row7" class="row_heading level0 row7" >8</th>
+      <td id="T_fdfaf_row7_col0" class="data row7 col0" >256</td>
+      <td id="T_fdfaf_row7_col1" class="data row7 col1" >256</td>
+      <td id="T_fdfaf_row7_col2" class="data row7 col2" >16</td>
+      <td id="T_fdfaf_row7_col3" class="data row7 col3" >256</td>
+      <td id="T_fdfaf_row7_col4" class="data row7 col4" >0.0e+00</td>
+      <td id="T_fdfaf_row7_col5" class="data row7 col5" >1.1e-11</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4097</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axs</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axs</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">tienda_compuesta</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">COLORES</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"$m^</span><span class="se">{{\\</span><span class="s2">circ </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">}}</span><span class="s2">$: </span><span class="si">{</span><span class="mi">2</span><span class="o">**</span><span class="n">k</span><span class="si">}</span><span class="s2"> tramos"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"$x$"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">axs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"$m^{</span><span class="se">\\</span><span class="s2">circ k}(x)$"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"Composiciones de la función tienda en $[0, 1]$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/cap7_tienda.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"images/portada_tienda.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="_images/18ba866bae60ef27412c749a1ccb1c18c40050520f75ac2ed6fc6b32caf5bc20.png" src="_images/18ba866bae60ef27412c749a1ccb1c18c40050520f75ac2ed6fc6b32caf5bc20.png" />
+</div>
+</div>
+<p>Para <span class="math notranslate nohighlight">\(k = 1,\dots,8\)</span> la tabla confirma las tres afirmaciones y la observación:</p>
+<ul class="simple">
+<li><p>La red profunda reproduce <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> con error exactamente cero en los 20 001 puntos de prueba, porque en cada capa ejecuta las mismas operaciones aritméticas que la definición de <span class="math notranslate nohighlight">\(m\)</span>.</p></li>
+<li><p>El número de tramos contado en una malla diádica 64 veces más fina que los quiebres es <span class="math notranslate nohighlight">\(2^k\)</span> en todos los casos.</p></li>
+<li><p>La red de una capa con <span class="math notranslate nohighlight">\(2^k\)</span> neuronas de la sección 7.6 coincide con <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> hasta el redondeo (error de <span class="math notranslate nohighlight">\(10^{-11}\)</span> o menor). Ese error crece con <span class="math notranslate nohighlight">\(k\)</span> porque sus coeficientes <span class="math notranslate nohighlight">\(\kappa_j = \pm2^{k+1}\)</span> crecen.</p></li>
+<li><p>Para <span class="math notranslate nohighlight">\(k = 8\)</span>, la red profunda usa 16 neuronas y la mejor red de una capa necesita 256.</p></li>
+</ul>
+<p>La figura muestra el mecanismo: cada composición con <span class="math notranslate nohighlight">\(m\)</span> duplica el número de «dientes». Una red profunda logra ese efecto reutilizando las mismas dos neuronas en cada capa, mientras que una red de una capa necesita una neurona por cada quiebre, más una para fijar la pendiente inicial.</p>
+<div class="tip admonition">
+<p class="admonition-title">Resumen del capítulo</p>
+<p><strong>Lo esencial</strong></p>
+<ul class="simple">
+<li><p>Una red de <span class="math notranslate nohighlight">\(k\)</span> capas ocultas de ancho 2 calcula <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> exactamente.</p></li>
+<li><p><span class="math notranslate nohighlight">\(m^{\circ k}\)</span> tiene <span class="math notranslate nohighlight">\(2^k\)</span> tramos, porque cada composición con <span class="math notranslate nohighlight">\(m\)</span> parte cada tramo en dos.</p></li>
+<li><p>Una red de una capa oculta solo puede quebrarse donde se quiebra alguna de sus neuronas; necesita al menos <span class="math notranslate nohighlight">\(2^k - 1\)</span> neuronas, y un argumento de pendientes eleva la cota a exactamente <span class="math notranslate nohighlight">\(2^k\)</span>.</p></li>
+<li><p>La profundidad puede ahorrar neuronas de forma exponencial para ciertas funciones.</p></li>
+</ul>
+<p><strong>Errores comunes</strong></p>
+<ul class="simple">
+<li><p>Contar como dos tramos un segmento con la misma pendiente a ambos lados de un punto.</p></li>
+<li><p>Olvidar que la red profunda calcula <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> en todo <span class="math notranslate nohighlight">\(\mathbb{R}\)</span>, pero la forma de «dientes de sierra» solo vale en <span class="math notranslate nohighlight">\([0,1]\)</span>.</p></li>
+<li><p>Leer el resultado como «las redes profundas siempre son mejores»: es una separación para una familia concreta de funciones.</p></li>
+</ul>
+<p><strong>Qué practicar</strong></p>
+<ul class="simple">
+<li><p>Calcular cuántos tramos puede tener, como máximo, una red de dos capas ocultas de ancho <span class="math notranslate nohighlight">\(n\)</span>.</p></li>
+<li><p>Verificar numéricamente que ninguna red de una capa con <span class="math notranslate nohighlight">\(2^k - 1\)</span> neuronas ajusta <span class="math notranslate nohighlight">\(m^{\circ k}\)</span> para <span class="math notranslate nohighlight">\(k = 2\)</span>.</p></li>
+</ul>
+</div>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "binder-examples/jupyter-stacks-datascience",
+            ref: "master",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./."
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="06_campo_receptivo.html"
+       title="página anterior">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">anterior</p>
+        <p class="prev-next-title">6. Campo receptivo de capas convolucionales apiladas</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="08_referencias.html"
+       title="siguiente página">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">siguiente</p>
+        <p class="prev-next-title">Referencias</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contenido
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#enunciado">7.1. Enunciado</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#preparacion-la-funcion-tienda">7.2. Preparación: la función tienda</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-1-una-red-profunda-y-estrecha">7.3. Parte 1: una red profunda y estrecha</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-2-2-k-tramos-lineales">7.4. Parte 2: <span class="math notranslate nohighlight">\(2^k\)</span> tramos lineales</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parte-3-una-sola-capa-oculta-necesita-muchas-neuronas">7.5. Parte 3: una sola capa oculta necesita muchas neuronas</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#observacion-el-minimo-exacto-es-2-k">7.6. Observación: el mínimo exacto es <span class="math notranslate nohighlight">\(2^k\)</span></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verificacion-numerica">7.7. Verificación numérica</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+Por Anyely
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=55c26ed414f5f8a31ebb"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=55c26ed414f5f8a31ebb"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
