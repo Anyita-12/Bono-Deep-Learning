@@ -1,0 +1,17 @@
+format: jb-book
+root: intro
+parts:
+  - caption: Clase 2. Perceptrón multicapa
+    chapters:
+      - file: 01_gradiente_descendente_mlp
+      - file: 02_derivada_sigmoide
+      - file: 03_paso_error_cuadratico
+  - caption: Clase 3. Redes convolucionales
+    chapters:
+      - file: 04_retropropagacion
+      - file: 05_gradientes_convolucion
+      - file: 06_campo_receptivo
+      - file: 07_beneficio_profundidad
+  - caption: Referencias
+    chapters:
+      - file: 08_referencias
